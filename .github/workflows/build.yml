@@ -5,10 +5,20 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@v5
         with: { distribution: temurin, java-version: '25' }
       - uses: gradle/actions/setup-gradle@v4
         with: { gradle-version: '9.5.1' }
+      - name: Gather project files
+        run: |
+          shopt -s nullglob
+          for z in *.zip; do unzip -oq "$z"; done
+          mkdir -p src
+          find . -mindepth 2 -type d -name src -not -path './src/*' -exec cp -r {}/. src/ \;
+          find . -mindepth 2 \( -name build.gradle -o -name settings.gradle -o -name gradle.properties \) -exec cp {} . \;
+          ls -a
+          test -f build.gradle || { echo "build.gradle was not uploaded (batch 2)"; exit 1; }
+          test -d src/main/resources/assets/starfall/models || { echo "Art files were not uploaded (batch 1)"; exit 1; }
       - run: gradle build --no-daemon
       - uses: actions/upload-artifact@v4
         with: { name: starfall-jar, path: build/libs/*.jar }
