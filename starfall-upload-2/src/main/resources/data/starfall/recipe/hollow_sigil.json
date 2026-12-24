@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "OAO",
+    "ASA",
+    "OAO"
+  ],
+  "key": {
+    "O": "minecraft:obsidian",
+    "A": "minecraft:amethyst_shard",
+    "S": "starfall:wish_star"
+  },
+  "result": {
+    "id": "starfall:hollow_sigil",
+    "count": 1
+  }
+}
