@@ -16,9 +16,12 @@ jobs:
           mkdir -p src
           find . -mindepth 2 -type d -name src -not -path './src/*' -exec cp -r {}/. src/ \;
           find . -mindepth 2 \( -name build.gradle -o -name settings.gradle -o -name gradle.properties \) -exec cp {} . \;
-          ls -a
           test -f build.gradle || { echo "build.gradle was not uploaded (batch 2)"; exit 1; }
           test -d src/main/resources/assets/starfall/models || { echo "Art files were not uploaded (batch 1)"; exit 1; }
+      - name: Fix code for 26.2
+        run: |
+          sed -i 's/Mth\.createInsecureUUID()/Mth.createInsecureUUID(random)/' src/main/java/dev/starfall/entity/SentinelEntity.java
+          sed -i 's/source\.getZ() - target\.getZ());/source.getZ() - target.getZ(), source.damageSources().mobAttack(source), 7.0f);/' src/main/java/dev/starfall/ElementSwordItem.java
       - run: gradle build --no-daemon
       - uses: actions/upload-artifact@v4
         with: { name: starfall-jar, path: build/libs/*.jar }
